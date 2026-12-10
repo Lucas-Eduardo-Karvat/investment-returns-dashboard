@@ -112,27 +112,29 @@
         <div class="chart tall"><canvas id="chart-growth"></canvas></div>
       </div>
       <div class="card wide">
+        <header class="card-head">
+          <div>
+            <h3>Evolução por período</h3>
+            <p id="towers-caption">Aportes e juros acumulados. Embaixo de cada torre, o rendimento do período.</p>
+          </div>
+          <div id="tower-filter" class="segmented" role="group" aria-label="Período do gráfico"></div>
+        </header>
+        <div class="chart tall"><canvas id="chart-towers"></canvas></div>
+      </div>
+      <div class="card wide">
         <header><h3>Comparação ao longo do tempo</h3><p>Todos os produtos lado a lado, com os mesmos aportes e prazo.</p></header>
         <div class="chart xl"><canvas id="chart-compare"></canvas></div>
       </div>
-      <div class="card wide">
-        <header><h3>Valor final por investimento</h3><p>Quanto cada produto renderia ao fim do prazo. O destacado é o selecionado.</p></header>
-        <div class="chart"><canvas id="chart-towers"></canvas></div>
-      </div>
       <div class="card">
-        <header><h3>Rendimento mensal</h3><p>Juros brutos ganhos em cada mês.</p></header>
-        <div class="chart"><canvas id="chart-monthly"></canvas></div>
-      </div>
-      <div class="card">
-        <header><h3>Aportes vs. juros por ano</h3><p>O peso dos juros cresce com o tempo.</p></header>
-        <div class="chart"><canvas id="chart-yearly"></canvas></div>
+        <header><h3>Valor final por investimento</h3><p>O destacado é o selecionado.</p></header>
+        <div class="chart"><canvas id="chart-final"></canvas></div>
       </div>
       <div class="card">
         <header><h3>Composição do resultado</h3><p>De onde vem o valor final.</p></header>
         <div class="chart"><canvas id="chart-donut"></canvas></div>
       </div>
-      <div class="card">
-        <header><h3>Nominal vs. real</h3><p>Descontando a inflação.</p></header>
+      <div class="card wide">
+        <header><h3>Nominal vs. real</h3><p>Valor líquido contra o poder de compra, descontando a inflação.</p></header>
         <div class="chart"><canvas id="chart-real"></canvas></div>
       </div>
     </section>

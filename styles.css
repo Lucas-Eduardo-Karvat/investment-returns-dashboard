@@ -73,6 +73,8 @@ input[type=range] { width: 100%; margin-top: 12px; accent-color: var(--accent); 
 .card { padding: 22px; min-width: 0; }
 .card.wide { grid-column: 1 / -1; }
 .card header { margin-bottom: 16px; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.card-head .segmented button { padding: 4px 12px; }
 .card h3 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
 .card header p { color: var(--muted); font-size: 12.5px; }
 .chart { position: relative; height: 280px; }

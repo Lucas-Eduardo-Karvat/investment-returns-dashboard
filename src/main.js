@@ -1,4 +1,4 @@
-import { annualToMonthly, simulate, summarize, yearlyBreakdown } from './finance.js';
+import { annualToMonthly, simulate, summarize, towerSeries } from './finance.js';
 import { buildProducts, DEFAULT_RATES } from './products.js';
 import { fetchRates, fetchTickerReturn } from './api.js';
 import { createCharts, updateCharts, applyTheme } from './charts.js';
@@ -6,9 +6,11 @@ import { animateNumber, bindCurrencyInput, formatBRL, formatPct, parseCurrency, 
 
 const $ = (id) => document.getElementById(id);
 
-const state = { rates: { ...DEFAULT_RATES }, productId: 'cdb', equity: 0.12, frequency: 'monthly' };
+const state = { rates: { ...DEFAULT_RATES }, productId: 'cdb', equity: 0.12, frequency: 'monthly', towerWindow: 12 };
+const WINDOWS = [[6, '6 meses'], [12, '1 ano'], [24, '2 anos'], [60, '5 anos'], [120, '10 anos']];
 let charts;
 let scheduled = false;
+let replayNext = true; // the first render and every filter change replay the tower animation
 
 const decimalInput = (id, fallback = 0) => {
   const v = parseDecimal($(id).value);
@@ -59,6 +61,27 @@ function setFrequency(frequency) {
   schedule();
 }
 
+/** Builds the period filter for the tower chart and returns the effective window in months. */
+function renderTowerFilter(months) {
+  const box = $('tower-filter');
+  const options = [...WINDOWS.filter(([m]) => m < months), [months, 'Tudo']];
+  const selected = options.find(([m]) => m === state.towerWindow) ?? options[options.length - 1];
+  box.innerHTML = '';
+  for (const [m, label] of options) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', String(m === selected[0]));
+    b.addEventListener('click', () => {
+      state.towerWindow = m;
+      replayNext = true;
+      render();
+    });
+    box.append(b);
+  }
+  return selected[0];
+}
+
 function render() {
   const initial = parseCurrency($('initial').value);
   const monthly = parseCurrency($('monthly').value);
@@ -94,7 +117,10 @@ function render() {
   $('kpi-profit').className = summary.netProfit >= 0 ? 'pos' : 'neg';
   $('kpi-caption').textContent = `${selected.name} · ${years} ${years === 1 ? 'ano' : 'anos'} · aporte ${state.frequency === 'monthly' ? 'mensal' : 'anual'}`;
 
-  updateCharts(charts, { points, yearly: yearlyBreakdown(points), summary, products: compare });
+  const towerRows = towerSeries(points, renderTowerFilter(months));
+  const replay = replayNext;
+  replayNext = false;
+  updateCharts(charts, { points, towerRows, summary, products: compare, replay });
 }
 
 async function loadRates() {
