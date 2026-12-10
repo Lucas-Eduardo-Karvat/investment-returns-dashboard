@@ -3,25 +3,41 @@ import { DEFAULT_RATES } from './products.js';
 
 const BCB = (serie) => `https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/1?formato=json`;
 
-async function fetchJson(url, timeoutMs = 6000) {
-  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+async function fetchJson(url, timeoutMs = 8000) {
+  // `no-store` avoids conditional requests: the BCB gateway answers 304 with an empty body for some series.
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), cache: 'no-store' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
-const lastValue = async (serie) => Number((await fetchJson(BCB(serie)))[0].valor) / 100;
+const lastValue = async (serie) => {
+  const value = Number((await fetchJson(BCB(serie)))[0]?.valor) / 100;
+  if (!Number.isFinite(value)) throw new Error(`Série ${serie} inválida`);
+  return value;
+};
 
-/** Selic target (432), CDI annualized (4389) and IPCA over 12 months (13522). */
+const firstOf = async (series) => {
+  let error;
+  for (const serie of series) {
+    try { return await lastValue(serie); } catch (e) { error = e; }
+  }
+  throw error;
+};
+
+/**
+ * Selic annualized (1178, fallback target 432), CDI annualized (4389) and IPCA over 12 months (13522).
+ * `loaded` lists which rates came from the API; the rest use defaults.
+ */
 export async function fetchRates() {
-  const [selic, cdi, ipca] = await Promise.allSettled([lastValue(432), lastValue(4389), lastValue(13522)]);
-  const pick = (r, fallback) => (r.status === 'fulfilled' && Number.isFinite(r.value) ? r.value : fallback);
-  const rates = {
-    selic: pick(selic, DEFAULT_RATES.selic),
-    cdi: pick(cdi, DEFAULT_RATES.cdi),
-    ipca: pick(ipca, DEFAULT_RATES.ipca),
-  };
-  const live = [selic, cdi, ipca].every((r) => r.status === 'fulfilled');
-  return { rates, live };
+  const entries = { selic: [1178, 432], cdi: [4389], ipca: [13522] };
+  const keys = Object.keys(entries);
+  const results = await Promise.allSettled(keys.map((k) => firstOf(entries[k])));
+  const rates = { ...DEFAULT_RATES };
+  const loaded = [];
+  results.forEach((r, i) => {
+    if (r.status === 'fulfilled') { rates[keys[i]] = r.value; loaded.push(keys[i]); }
+  });
+  return { rates, loaded, live: loaded.length === keys.length };
 }
 
 /**

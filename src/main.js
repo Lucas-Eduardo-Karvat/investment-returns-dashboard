@@ -93,13 +93,15 @@ function render() {
 
 async function loadRates() {
   const status = $('rates-status');
-  const { rates, live } = await fetchRates();
+  const { rates, loaded } = await fetchRates();
   state.rates = rates;
-  status.textContent = live
-    ? `Selic ${formatPct(rates.selic, 2)} · CDI ${formatPct(rates.cdi, 2)} · IPCA ${formatPct(rates.ipca, 2)}`
+  const label = { selic: 'Selic', cdi: 'CDI', ipca: 'IPCA' };
+  status.textContent = loaded.length
+    ? [...Object.keys(label)].filter((k) => loaded.includes(k)).map((k) => `${label[k]} ${formatPct(rates[k], 2)}`).join(' · ')
+      + (loaded.length < 3 ? ' (parcial)' : '')
     : 'taxas padrão (offline)';
-  status.classList.toggle('live', live);
-  if (live) $('inflation').value = toInput(rates.ipca * 100, 1);
+  status.classList.toggle('live', loaded.length === 3);
+  if (loaded.includes('ipca')) $('inflation').value = toInput(rates.ipca * 100, 1);
   renderChips();
   syncRateInput();
   schedule();
