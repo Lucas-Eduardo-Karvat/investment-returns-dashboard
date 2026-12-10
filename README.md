@@ -10,7 +10,9 @@ Simulador web de rentabilidade de investimentos, com gráficos que se atualizam 
 
 - Valor inicial, aporte mensal, prazo e taxa, com campos e sliders sincronizados.
 - Resumo: valor final líquido, total investido, lucro, rentabilidade e valor real.
-- Gráficos animados: patrimônio vs. investido, aportes vs. juros por ano, composição (rosca), nominal vs. real e comparação entre investimentos.
+- Resumo de rendimento mensal: taxa equivalente ao mês, rendimento no 1º e no último mês e média mensal.
+- Gráficos animados: patrimônio vs. investido; torres por período (mês a mês, com o rendimento embaixo de cada torre e filtro de 6 meses a 10 anos); comparação entre investimentos; valor final por produto; composição (rosca); nominal vs. real.
+- Aporte mensal ou anual, com campos formatados em reais (1.000).
 - Produtos: Poupança, CDB, LCI/LCA, Tesouro Selic, Tesouro IPCA+ e Ações/FIIs.
 - Imposto de renda regressivo calculado por aporte.
 - Taxas reais (Selic, CDI e IPCA) pela API do Banco Central; retorno de tickers da B3 via [brapi](https://brapi.dev).
