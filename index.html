@@ -14,7 +14,15 @@
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <h1 class="brand">Rentabilidade<span class="dot">.</span></h1>
+      <a class="brand" href="#" aria-label="Rentabilidade, início">
+        <svg class="logo" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect width="24" height="24" rx="6" fill="currentColor" opacity=".16"/><path d="M5 16.5 9.5 12l3 3L19 8.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Rentabilidade<span class="dot">.</span></span>
+      </a>
+      <nav class="nav" aria-label="Seções">
+        <a href="#parametros">Parâmetros</a>
+        <a href="#resultado">Resultado</a>
+        <a href="#graficos">Gráficos</a>
+      </nav>
       <div class="topbar-right">
         <span id="rates-status" class="badge" title="Taxas do Banco Central">carregando taxas…</span>
         <button id="theme-toggle" class="icon-btn" aria-label="Alternar tema">◐</button>
@@ -29,7 +37,7 @@
     </section>
 
     <!-- 1. Parâmetros -->
-    <section class="panel params" aria-label="Parâmetros da simulação">
+    <section id="parametros" class="panel params" aria-label="Parâmetros da simulação">
       <div class="group">
         <h3><span class="step">1</span> Aportes</h3>
         <div class="field">
@@ -90,7 +98,7 @@
     </section>
 
     <!-- 2. Resultado -->
-    <section class="results" aria-label="Resultado">
+    <section id="resultado" class="results" aria-label="Resultado">
       <article class="kpi hero-kpi">
         <span>Valor final líquido</span>
         <strong id="kpi-net">—</strong>
@@ -106,7 +114,7 @@
     </section>
 
     <!-- 3. Gráficos -->
-    <section class="charts" aria-label="Gráficos">
+    <section id="graficos" class="charts" aria-label="Gráficos">
       <div class="card wide">
         <header><h3>Evolução do patrimônio</h3><p>Patrimônio líquido de imposto contra o que você investiu.</p></header>
         <div class="chart tall"><canvas id="chart-growth"></canvas></div>
@@ -139,7 +147,30 @@
       </div>
     </section>
 
-    <p class="disclaimer">Simulação educacional com premissas simplificadas. Rentabilidade passada não garante resultado futuro. Não é recomendação de investimento.</p>
+    
   </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <strong>Rentabilidade<span class="dot">.</span></strong>
+        <p>Simulador educacional de investimentos para o mercado brasileiro.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Dados</h4>
+        <a href="https://dadosabertos.bcb.gov.br/" target="_blank" rel="noopener">Banco Central do Brasil</a>
+        <a href="https://brapi.dev" target="_blank" rel="noopener">brapi (B3)</a>
+      </div>
+      <div class="footer-col">
+        <h4>Projeto</h4>
+        <a href="https://github.com/Lucas-Eduardo-Karvat/investment-returns-dashboard" target="_blank" rel="noopener">Código no GitHub</a>
+        <a href="https://github.com/Lucas-Eduardo-Karvat/investment-returns-dashboard/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a>
+      </div>
+    </div>
+    <div class="container footer-legal">
+      <span>© 2026 Lucas Eduardo Karvat</span>
+      <span>Rentabilidade passada não garante resultado futuro. Não é recomendação de investimento.</span>
+    </div>
+  </footer>
 </body>
 </html>
