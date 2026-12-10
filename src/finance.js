@@ -41,22 +41,24 @@ export function simulate({ initial, monthly, annualRate, months, frequency = 'mo
   const lots = initial > 0 ? [{ principal: initial, value: initial, start: 0 }] : [];
   let invested = initial;
 
-  const snapshot = (month) => {
+  const snapshot = (month, interest = 0) => {
     const gross = lots.reduce((s, l) => s + l.value, 0);
     const taxDue = taxOnLots(lots, month, tax);
     const net = gross - taxDue;
-    return { month, invested, gross, tax: taxDue, net, real: net / (1 + inflationRate) ** month };
+    return { month, invested, gross, tax: taxDue, net, real: net / (1 + inflationRate) ** month, interest };
   };
 
   const points = [snapshot(0)];
   for (let month = 1; month <= months; month++) {
+    const before = lots.reduce((sum, l) => sum + l.value, 0);
     for (const lot of lots) lot.value *= 1 + rate;
+    const interest = lots.reduce((sum, l) => sum + l.value, 0) - before;
     const due = frequency === 'annual' ? month % 12 === 0 : true;
     if (monthly > 0 && due) {
       lots.push({ principal: monthly, value: monthly, start: month });
       invested += monthly;
     }
-    points.push(snapshot(month));
+    points.push(snapshot(month, interest));
   }
   return points;
 }
@@ -74,6 +76,9 @@ export function summarize(points) {
     grossProfit: last.gross - last.invested,
     netProfit,
     returnPct: last.invested > 0 ? netProfit / last.invested : 0,
+    firstMonthInterest: points[1]?.interest ?? 0,
+    lastMonthInterest: last.interest,
+    avgMonthlyInterest: points.length > 1 ? (last.gross - last.invested) / (points.length - 1) : 0,
   };
 }
 

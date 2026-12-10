@@ -50,3 +50,16 @@ test('annual contributions are made once every 12 months', () => {
   assert.equal(pts[11].invested, 0);
   assert.equal(pts[12].invested, 1200);
 });
+
+test('monthly interest is the gross gain of each month', () => {
+  const pts = simulate({ initial: 1000, monthly: 0, annualRate: 0.12, months: 12, tax: 'none' });
+  close(pts[1].interest, 1000 * annualToMonthly(0.12));
+  const total = pts.reduce((sum, p) => sum + p.interest, 0);
+  close(total, pts.at(-1).gross - 1000);
+});
+
+test('summary exposes first, last and average monthly interest', () => {
+  const s = summarize(simulate({ initial: 1000, monthly: 100, annualRate: 0.1, months: 24, tax: 'none' }));
+  assert.ok(s.lastMonthInterest > s.firstMonthInterest);
+  assert.ok(s.avgMonthlyInterest > s.firstMonthInterest && s.avgMonthlyInterest < s.lastMonthInterest);
+});
