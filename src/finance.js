@@ -28,13 +28,14 @@ function taxOnLots(lots, month, tax) {
  * Month-by-month simulation. Contributions are made at the end of each month.
  * @param {object} p
  * @param {number} p.initial initial deposit
- * @param {number} p.monthly monthly contribution
+ * @param {number} p.monthly contribution amount, paid per `frequency`
+ * @param {'monthly'|'annual'} [p.frequency] how often the contribution is made
  * @param {number} p.annualRate gross annual rate (0.1 = 10%)
  * @param {number} p.months horizon in months
  * @param {'regressive'|'flat15'|'none'} [p.tax]
  * @param {number} [p.inflation] annual inflation used for the real series
  */
-export function simulate({ initial, monthly, annualRate, months, tax = 'regressive', inflation = 0 }) {
+export function simulate({ initial, monthly, annualRate, months, frequency = 'monthly', tax = 'regressive', inflation = 0 }) {
   const rate = annualToMonthly(annualRate);
   const inflationRate = annualToMonthly(inflation);
   const lots = initial > 0 ? [{ principal: initial, value: initial, start: 0 }] : [];
@@ -50,7 +51,8 @@ export function simulate({ initial, monthly, annualRate, months, tax = 'regressi
   const points = [snapshot(0)];
   for (let month = 1; month <= months; month++) {
     for (const lot of lots) lot.value *= 1 + rate;
-    if (monthly > 0) {
+    const due = frequency === 'annual' ? month % 12 === 0 : true;
+    if (monthly > 0 && due) {
       lots.push({ principal: monthly, value: monthly, start: month });
       invested += monthly;
     }

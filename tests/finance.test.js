@@ -43,3 +43,10 @@ test('yearlyBreakdown returns one row per year', () => {
   assert.equal(rows.length, 3);
   assert.equal(rows[2].invested, 3600);
 });
+
+test('annual contributions are made once every 12 months', () => {
+  const pts = simulate({ initial: 0, monthly: 1200, frequency: 'annual', annualRate: 0, months: 36, tax: 'none' });
+  assert.equal(pts.at(-1).invested, 3600);
+  assert.equal(pts[11].invested, 0);
+  assert.equal(pts[12].invested, 1200);
+});
