@@ -1,6 +1,6 @@
 /** Investment products and how their gross annual rate derives from market rates. */
 
-export const DEFAULT_RATES = { selic: 0.15, cdi: 0.149, ipca: 0.045 };
+export const DEFAULT_RATES = { selic: 0.1365, cdi: 0.1355, ipca: 0.0463 };
 
 /**
  * @param {{selic:number, cdi:number, ipca:number}} rates annual market rates
