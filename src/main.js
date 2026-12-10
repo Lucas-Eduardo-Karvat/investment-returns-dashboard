@@ -2,30 +2,21 @@ import { simulate, summarize, yearlyBreakdown } from './finance.js';
 import { buildProducts, DEFAULT_RATES } from './products.js';
 import { fetchRates, fetchTickerReturn } from './api.js';
 import { createCharts, updateCharts, applyTheme } from './charts.js';
-import { animateNumber, formatBRL, formatPct } from './format.js';
+import { animateNumber, bindCurrencyInput, formatBRL, formatPct, parseCurrency, parseDecimal } from './format.js';
 
 const $ = (id) => document.getElementById(id);
 
-const state = { rates: { ...DEFAULT_RATES }, productId: 'cdb', customRate: null, equity: 0.12 };
+const state = { rates: { ...DEFAULT_RATES }, productId: 'cdb', equity: 0.12, frequency: 'monthly' };
 let charts;
 let scheduled = false;
 
-/** Pairs a number input with its range slider so both stay in sync. */
-function bindPair(id, onChange) {
-  const num = $(id);
-  const range = $(`${id}-range`);
-  num.addEventListener('input', () => { range.value = num.value; onChange(); });
-  range.addEventListener('input', () => { num.value = range.value; onChange(); });
-}
-
-const readNumber = (id, fallback = 0) => {
-  const v = parseFloat($(id).value);
+const decimalInput = (id, fallback = 0) => {
+  const v = parseDecimal($(id).value);
   return Number.isFinite(v) && v >= 0 ? v : fallback;
 };
+const toInput = (value, digits = 2) => value.toFixed(digits).replace('.', ',');
 
-function products() {
-  return buildProducts(state.rates, { equity: state.equity });
-}
+const products = () => buildProducts(state.rates, { equity: state.equity });
 
 function schedule() {
   if (scheduled) return;
@@ -45,7 +36,6 @@ function renderChips() {
     b.setAttribute('aria-checked', String(p.id === state.productId));
     b.addEventListener('click', () => {
       state.productId = p.id;
-      state.customRate = null;
       syncRateInput();
       renderChips();
       schedule();
@@ -57,23 +47,30 @@ function renderChips() {
 
 function syncRateInput() {
   const p = products().find((x) => x.id === state.productId);
-  $('rate').value = (p.annualRate * 100).toFixed(2);
+  $('rate').value = toInput(p.annualRate * 100);
   const taxLabel = { none: 'isento de IR', regressive: 'IR regressivo', flat15: 'IR de 15% sobre o ganho' }[p.tax];
-  $('rate-hint').textContent = `Taxa sugerida para ${p.name} (${taxLabel}). Você pode editar.`;
+  $('rate-hint').textContent = `Sugestão para ${p.name} (${taxLabel}). Você pode editar.`;
+}
+
+function setFrequency(frequency) {
+  state.frequency = frequency;
+  $('freq-monthly').setAttribute('aria-pressed', String(frequency === 'monthly'));
+  $('freq-annual').setAttribute('aria-pressed', String(frequency === 'annual'));
+  schedule();
 }
 
 function render() {
-  const initial = readNumber('initial');
-  const monthly = readNumber('monthly');
-  const years = Math.max(1, Math.min(50, Math.round(readNumber('years', 1))));
-  const inflation = readNumber('inflation') / 100;
+  const initial = parseCurrency($('initial').value);
+  const monthly = parseCurrency($('monthly').value);
+  const years = Math.max(1, Math.min(50, Math.round(Number($('years').value) || 1)));
+  const inflation = decimalInput('inflation') / 100;
   const months = years * 12;
 
   const list = products();
   const selected = list.find((p) => p.id === state.productId);
-  const annualRate = readNumber('rate', selected.annualRate * 100) / 100;
+  const annualRate = decimalInput('rate', selected.annualRate * 100) / 100;
 
-  const common = { initial, monthly, months, inflation };
+  const common = { initial, monthly, months, inflation, frequency: state.frequency };
   const points = simulate({ ...common, annualRate, tax: selected.tax });
   const summary = summarize(points);
 
@@ -89,6 +86,7 @@ function render() {
   animateNumber($('kpi-return'), summary.returnPct, (v) => formatPct(v));
   animateNumber($('kpi-real'), summary.real, formatBRL);
   $('kpi-profit').className = summary.netProfit >= 0 ? 'pos' : 'neg';
+  $('kpi-caption').textContent = `${selected.name} · ${years} ${years === 1 ? 'ano' : 'anos'} · aporte ${state.frequency === 'monthly' ? 'mensal' : 'anual'}`;
 
   updateCharts(charts, { points, yearly: yearlyBreakdown(points), summary, products: compare });
 }
@@ -101,9 +99,9 @@ async function loadRates() {
     ? `Selic ${formatPct(rates.selic, 2)} · CDI ${formatPct(rates.cdi, 2)} · IPCA ${formatPct(rates.ipca, 2)}`
     : 'taxas padrão (offline)';
   status.classList.toggle('live', live);
-  if (live) $('inflation').value = (rates.ipca * 100).toFixed(1);
+  if (live) $('inflation').value = toInput(rates.ipca * 100, 1);
   renderChips();
-  if (state.customRate === null) syncRateInput();
+  syncRateInput();
   schedule();
 }
 
@@ -113,9 +111,8 @@ async function lookupTicker() {
   try {
     const { annualReturn, price, symbol } = await fetchTickerReturn($('ticker').value);
     state.equity = Math.max(0, annualReturn);
-    syncRateInput();
-    $('rate').value = (state.equity * 100).toFixed(2);
-    hint.textContent = `${symbol}: R$ ${price.toFixed(2)} · retorno anualizado de ${formatPct(annualReturn)} em 2 anos (passado não garante futuro).`;
+    $('rate').value = toInput(state.equity * 100);
+    hint.textContent = `${symbol}: R$ ${toInput(price)} · retorno anualizado de ${formatPct(annualReturn)} em 2 anos (passado não garante futuro).`;
     schedule();
   } catch {
     hint.textContent = 'Não foi possível buscar este ticker. Informe a taxa manualmente.';
@@ -130,6 +127,7 @@ function initTheme() {
     document.documentElement.dataset.theme = next;
     localStorage.setItem('theme', next);
     applyTheme(charts);
+    render();
   });
 }
 
@@ -137,11 +135,18 @@ function init() {
   initTheme();
   charts = createCharts();
   applyTheme(charts);
-  for (const id of ['initial', 'monthly', 'years']) bindPair(id, schedule);
-  $('rate').addEventListener('input', () => { state.customRate = readNumber('rate'); schedule(); });
+
+  bindCurrencyInput($('initial'), schedule);
+  bindCurrencyInput($('monthly'), schedule);
+  $('years').addEventListener('input', () => { $('years-range').value = $('years').value; schedule(); });
+  $('years-range').addEventListener('input', () => { $('years').value = $('years-range').value; schedule(); });
+  $('rate').addEventListener('input', schedule);
   $('inflation').addEventListener('input', schedule);
+  $('freq-monthly').addEventListener('click', () => setFrequency('monthly'));
+  $('freq-annual').addEventListener('click', () => setFrequency('annual'));
   $('ticker-btn').addEventListener('click', lookupTicker);
   $('ticker').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookupTicker(); });
+
   renderChips();
   syncRateInput();
   render();
