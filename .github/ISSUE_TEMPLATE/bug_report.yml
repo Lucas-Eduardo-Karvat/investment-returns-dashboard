@@ -1,0 +1,32 @@
+name: Relatar um bug
+description: Algo não funciona como esperado
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o problema. Prints ajudam.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir a página
+        2. Digitar ...
+        3. Ver ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: O que você esperava?
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Navegador e sistema
+      placeholder: Firefox 130, Linux

@@ -1,0 +1,24 @@
+name: Erro de cálculo
+description: O resultado financeiro parece errado
+labels: [bug, cálculo]
+body:
+  - type: textarea
+    id: input
+    attributes:
+      label: Valores de entrada
+      description: Valor inicial, aporte e frequência, prazo, produto, taxa e inflação.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: Resultado obtido
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado e fonte
+      description: Como você chegou nesse valor? Cite a regra ou a fonte (Receita Federal, Tesouro Direto, etc.).
+    validations:
+      required: true
