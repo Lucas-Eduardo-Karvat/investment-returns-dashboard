@@ -40,7 +40,7 @@ function renderChips() {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip';
-    b.role = 'radio';
+    b.setAttribute('role', 'radio');
     b.textContent = p.name;
     b.setAttribute('aria-checked', String(p.id === state.productId));
     b.addEventListener('click', () => {
