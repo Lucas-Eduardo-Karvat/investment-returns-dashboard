@@ -82,3 +82,15 @@ test('towerSeries clamps the window to the simulation length', () => {
   const pts = simulate({ initial: 1000, monthly: 0, annualRate: 0.1, months: 6, tax: 'none' });
   assert.equal(towerSeries(pts, 24).length, 6);
 });
+
+test('documented example: R$ 10.000 + R$ 1.000/month, 10 years, 12% p.a., regressive IR', () => {
+  const pts = simulate({ initial: 10000, monthly: 1000, annualRate: 0.12, months: 120, inflation: 0.045 });
+  const s = summarize(pts);
+  assert.equal(s.invested, 130000);
+  assert.equal(Math.round(s.gross), 252989);
+  assert.equal(Math.round(s.tax), 18549);
+  assert.equal(Math.round(s.net), 234439);
+  assert.equal(Math.round(s.real), 150962);
+  close(s.firstMonthInterest, 94.89, 0.01);
+  close(s.lastMonthInterest, 2368.59, 0.01);
+});
