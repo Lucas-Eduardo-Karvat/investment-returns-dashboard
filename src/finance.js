@@ -91,3 +91,33 @@ export function yearlyBreakdown(points) {
   }
   return rows;
 }
+
+/**
+ * Rows for the tower chart: accumulated contributions and interest per bar, plus the yield of that bar's period.
+ * Windows of up to 24 months are shown month by month; longer windows are aggregated by year.
+ * @param {ReturnType<typeof simulate>} points
+ * @param {number} windowMonths how many months from the start to show
+ */
+export function towerSeries(points, windowMonths) {
+  const last = points.length - 1;
+  const end = Math.max(1, Math.min(windowMonths, last));
+  const monthly = end <= 24;
+  const step = monthly ? 1 : 12;
+  const rows = [];
+  for (let to = step; to < end + step; to += step) {
+    const m = Math.min(to, end);
+    const from = m - (monthly ? 1 : ((m - 1) % 12) + 1);
+    const p = points[m];
+    let yieldInPeriod = 0;
+    for (let i = from + 1; i <= m; i++) yieldInPeriod += points[i].interest;
+    rows.push({
+      label: monthly ? `Mês ${m}` : `Ano ${Math.ceil(m / 12)}`,
+      granularity: monthly ? 'monthly' : 'yearly',
+      invested: p.invested,
+      interest: p.gross - p.invested,
+      yield: yieldInPeriod,
+    });
+    if (m === end) break;
+  }
+  return rows;
+}

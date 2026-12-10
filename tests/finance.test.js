@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { annualToMonthly, irRate, simulate, summarize, yearlyBreakdown } from '../src/finance.js';
+import { annualToMonthly, irRate, simulate, summarize, towerSeries, yearlyBreakdown } from '../src/finance.js';
 
 const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} !~ ${b}`);
 
@@ -62,4 +62,23 @@ test('summary exposes first, last and average monthly interest', () => {
   const s = summarize(simulate({ initial: 1000, monthly: 100, annualRate: 0.1, months: 24, tax: 'none' }));
   assert.ok(s.lastMonthInterest > s.firstMonthInterest);
   assert.ok(s.avgMonthlyInterest > s.firstMonthInterest && s.avgMonthlyInterest < s.lastMonthInterest);
+});
+
+test('towerSeries is monthly up to 24 months and yearly beyond', () => {
+  const pts = simulate({ initial: 1000, monthly: 100, annualRate: 0.1, months: 60, tax: 'none' });
+  const monthly = towerSeries(pts, 12);
+  assert.equal(monthly.length, 12);
+  assert.equal(monthly[0].label, 'Mês 1');
+  close(monthly[0].yield, pts[1].interest);
+
+  const yearly = towerSeries(pts, 60);
+  assert.equal(yearly.length, 5);
+  assert.equal(yearly[1].label, 'Ano 2');
+  const sum = pts.slice(13, 25).reduce((s, p) => s + p.interest, 0);
+  close(yearly[1].yield, sum);
+});
+
+test('towerSeries clamps the window to the simulation length', () => {
+  const pts = simulate({ initial: 1000, monthly: 0, annualRate: 0.1, months: 6, tax: 'none' });
+  assert.equal(towerSeries(pts, 24).length, 6);
 });
