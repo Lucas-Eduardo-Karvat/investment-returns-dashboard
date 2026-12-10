@@ -122,6 +122,17 @@ export function createCharts() {
     },
   });
 
+  const monthly = new Chart(get('chart-monthly'), {
+    type: 'bar',
+    data: { labels: [], datasets: [{ label: 'Rendimento bruto no mês', data: [], backgroundColor: accent, borderRadius: 3, maxBarThickness: 18 }] },
+    options: (() => {
+      const o = baseOptions();
+      o.plugins.legend.display = false;
+      o.scales.y.ticks.callback = (v) => formatCompact(v);
+      return o;
+    })(),
+  });
+
   const real = new Chart(get('chart-real'), {
     type: 'line',
     data: { labels: [], datasets: [line('Nominal', accent), line('Real (descontada a inflação)', '#fcd34d', { borderDash: [4, 4] })] },
@@ -130,7 +141,7 @@ export function createCharts() {
 
   const compare = new Chart(get('chart-compare'), { type: 'line', data: { labels: [], datasets: [] }, options: baseOptions() });
 
-  return { growth, towers, yearly, donut, real, compare, growthCtx };
+  return { growth, towers, monthly, yearly, donut, real, compare, growthCtx };
 }
 
 /** Re-applies theme colors after a light/dark switch. */
@@ -138,7 +149,7 @@ export function applyTheme(charts) {
   const muted = css('--muted');
   const grid = css('--grid');
   const tooltip = { backgroundColor: css('--surface-2'), titleColor: css('--text'), bodyColor: css('--text'), borderColor: css('--border') };
-  for (const c of [charts.growth, charts.towers, charts.yearly, charts.real, charts.compare]) {
+  for (const c of [charts.growth, charts.towers, charts.monthly, charts.yearly, charts.real, charts.compare]) {
     c.options.plugins.legend.labels.color = muted;
     Object.assign(c.options.plugins.tooltip, tooltip);
     c.options.scales.x.ticks.color = muted;
@@ -154,6 +165,7 @@ export function applyTheme(charts) {
   charts.yearly.data.datasets[1].backgroundColor = accent;
   charts.donut.data.datasets[0].backgroundColor = [accent2, accent, '#f87171'];
   charts.real.data.datasets[0].borderColor = accent;
+  charts.monthly.data.datasets[0].backgroundColor = accent;
 }
 
 export function updateCharts(charts, { points, yearly, summary, products }) {
@@ -172,6 +184,9 @@ export function updateCharts(charts, { points, yearly, summary, products }) {
   charts.yearly.data.labels = yearly.map((r) => `Ano ${r.year}`);
   charts.yearly.data.datasets[0].data = yearly.map((r) => r.invested);
   charts.yearly.data.datasets[1].data = yearly.map((r) => r.interest);
+
+  charts.monthly.data.labels = points.slice(1).map((p) => `Mês ${p.month}`);
+  charts.monthly.data.datasets[0].data = points.slice(1).map((p) => p.interest);
 
   charts.donut.data.datasets[0].data = [summary.invested, Math.max(0, summary.netProfit), summary.tax];
 
