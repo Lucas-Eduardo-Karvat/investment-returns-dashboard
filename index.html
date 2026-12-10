@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rentabilidade — simulador de investimentos</title>
+  <meta name="description" content="Simule a rentabilidade de investimentos com gráficos em tempo real: Poupança, CDB, LCI/LCA, Tesouro, ações e FIIs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Rentabilidade<span class="dot">.</span></h1>
+    <div class="topbar-right">
+      <span id="rates-status" class="badge" title="Taxas do Banco Central">carregando taxas…</span>
+      <button id="theme-toggle" class="icon-btn" aria-label="Alternar tema">◐</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls" aria-label="Parâmetros">
+      <div class="field">
+        <label for="initial">Valor inicial</label>
+        <div class="input-row"><span class="prefix">R$</span><input id="initial" type="number" min="0" step="100" value="10000"></div>
+        <input id="initial-range" type="range" min="0" max="500000" step="500" value="10000">
+      </div>
+      <div class="field">
+        <label for="monthly">Aporte mensal</label>
+        <div class="input-row"><span class="prefix">R$</span><input id="monthly" type="number" min="0" step="50" value="1000"></div>
+        <input id="monthly-range" type="range" min="0" max="20000" step="50" value="1000">
+      </div>
+      <div class="field">
+        <label for="years">Prazo</label>
+        <div class="input-row"><input id="years" type="number" min="1" max="50" step="1" value="10"><span class="suffix">anos</span></div>
+        <input id="years-range" type="range" min="1" max="50" step="1" value="10">
+      </div>
+
+      <div class="field">
+        <label>Investimento</label>
+        <div id="product-chips" class="chips" role="radiogroup"></div>
+      </div>
+      <div class="field">
+        <label for="rate">Taxa bruta anual</label>
+        <div class="input-row"><input id="rate" type="number" min="0" max="100" step="0.1"><span class="suffix">% a.a.</span></div>
+        <p id="rate-hint" class="hint"></p>
+      </div>
+      <div id="ticker-field" class="field" hidden>
+        <label for="ticker">Ticker (B3)</label>
+        <div class="input-row">
+          <input id="ticker" type="text" placeholder="ex.: PETR4, HGLG11" autocomplete="off">
+          <button id="ticker-btn" class="btn" type="button">Buscar</button>
+        </div>
+        <p id="ticker-hint" class="hint">Usa o retorno anualizado dos últimos 2 anos.</p>
+      </div>
+      <div class="field">
+        <label for="inflation">Inflação esperada</label>
+        <div class="input-row"><input id="inflation" type="number" min="0" max="50" step="0.1" value="4.5"><span class="suffix">% a.a.</span></div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="kpis">
+        <article class="kpi"><span>Valor final líquido</span><strong id="kpi-net">—</strong></article>
+        <article class="kpi"><span>Total investido</span><strong id="kpi-invested">—</strong></article>
+        <article class="kpi"><span>Lucro líquido</span><strong id="kpi-profit" class="pos">—</strong></article>
+        <article class="kpi"><span>Rentabilidade</span><strong id="kpi-return">—</strong></article>
+        <article class="kpi"><span>Valor real (hoje)</span><strong id="kpi-real">—</strong></article>
+      </div>
+
+      <div class="card wide"><h2>Evolução do patrimônio</h2><div class="chart tall"><canvas id="chart-growth"></canvas></div></div>
+      <div class="grid2">
+        <div class="card"><h2>Aportes vs. juros por ano</h2><div class="chart"><canvas id="chart-yearly"></canvas></div></div>
+        <div class="card"><h2>Composição do resultado</h2><div class="chart"><canvas id="chart-donut"></canvas></div></div>
+        <div class="card"><h2>Nominal vs. real</h2><div class="chart"><canvas id="chart-real"></canvas></div></div>
+        <div class="card"><h2>Comparação de investimentos</h2><div class="chart"><canvas id="chart-compare"></canvas></div></div>
+      </div>
+      <p class="disclaimer">Simulação educacional com premissas simplificadas (aportes no fim do mês, IR regressivo sobre o ganho de cada aporte). Não é recomendação de investimento.</p>
+    </section>
+  </main>
+</body>
+</html>
