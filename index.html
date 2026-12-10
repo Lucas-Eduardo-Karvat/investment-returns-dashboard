@@ -62,6 +62,7 @@
         <div class="field">
           <label for="rate">Taxa bruta anual</label>
           <div class="input-row"><input id="rate" type="text" inputmode="decimal" autocomplete="off"><span class="suffix">% a.a.</span></div>
+          <p id="rate-monthly" class="rate-monthly"></p>
           <p id="rate-hint" class="hint"></p>
         </div>
         <div id="ticker-field" class="field" hidden>
@@ -98,7 +99,10 @@
       <article class="kpi"><span>Total investido</span><strong id="kpi-invested">—</strong></article>
       <article class="kpi"><span>Lucro líquido</span><strong id="kpi-profit">—</strong></article>
       <article class="kpi"><span>Rentabilidade</span><strong id="kpi-return">—</strong></article>
-      <article class="kpi"><span>Valor real (poder de compra de hoje)</span><strong id="kpi-real">—</strong></article>
+      <article class="kpi"><span>Valor real (em R$ de hoje)</span><strong id="kpi-real">—</strong></article>
+      <article class="kpi yield"><span>Taxa mensal equivalente</span><strong id="kpi-monthly-rate">—</strong><small>ao mês, bruta</small></article>
+      <article class="kpi yield"><span>Rendimento no 1º mês</span><strong id="kpi-first-yield">—</strong><small>juros brutos</small></article>
+      <article class="kpi yield"><span>Rendimento no último mês</span><strong id="kpi-last-yield">—</strong><small id="kpi-avg-yield"></small></article>
     </section>
 
     <!-- 3. Gráficos -->
@@ -108,8 +112,16 @@
         <div class="chart tall"><canvas id="chart-growth"></canvas></div>
       </div>
       <div class="card wide">
-        <header><h3>Valor final por investimento</h3><p>Quanto cada produto renderia com os mesmos aportes. O destacado é o selecionado.</p></header>
+        <header><h3>Comparação ao longo do tempo</h3><p>Todos os produtos lado a lado, com os mesmos aportes e prazo.</p></header>
+        <div class="chart xl"><canvas id="chart-compare"></canvas></div>
+      </div>
+      <div class="card wide">
+        <header><h3>Valor final por investimento</h3><p>Quanto cada produto renderia ao fim do prazo. O destacado é o selecionado.</p></header>
         <div class="chart"><canvas id="chart-towers"></canvas></div>
+      </div>
+      <div class="card">
+        <header><h3>Rendimento mensal</h3><p>Juros brutos ganhos em cada mês.</p></header>
+        <div class="chart"><canvas id="chart-monthly"></canvas></div>
       </div>
       <div class="card">
         <header><h3>Aportes vs. juros por ano</h3><p>O peso dos juros cresce com o tempo.</p></header>
@@ -122,10 +134,6 @@
       <div class="card">
         <header><h3>Nominal vs. real</h3><p>Descontando a inflação.</p></header>
         <div class="chart"><canvas id="chart-real"></canvas></div>
-      </div>
-      <div class="card">
-        <header><h3>Comparação ao longo do tempo</h3><p>Todos os produtos lado a lado.</p></header>
-        <div class="chart"><canvas id="chart-compare"></canvas></div>
       </div>
     </section>
 

@@ -1,4 +1,4 @@
-import { simulate, summarize, yearlyBreakdown } from './finance.js';
+import { annualToMonthly, simulate, summarize, yearlyBreakdown } from './finance.js';
 import { buildProducts, DEFAULT_RATES } from './products.js';
 import { fetchRates, fetchTickerReturn } from './api.js';
 import { createCharts, updateCharts, applyTheme } from './charts.js';
@@ -85,6 +85,12 @@ function render() {
   animateNumber($('kpi-profit'), summary.netProfit, formatBRL);
   animateNumber($('kpi-return'), summary.returnPct, (v) => formatPct(v));
   animateNumber($('kpi-real'), summary.real, formatBRL);
+  const monthlyRate = annualToMonthly(annualRate);
+  animateNumber($('kpi-monthly-rate'), monthlyRate, (v) => formatPct(v, 2));
+  animateNumber($('kpi-first-yield'), summary.firstMonthInterest, formatBRL);
+  animateNumber($('kpi-last-yield'), summary.lastMonthInterest, formatBRL);
+  $('kpi-avg-yield').textContent = `média de ${formatBRL(summary.avgMonthlyInterest)} por mês`;
+  $('rate-monthly').textContent = `≈ ${formatPct(monthlyRate, 3)} ao mês`;
   $('kpi-profit').className = summary.netProfit >= 0 ? 'pos' : 'neg';
   $('kpi-caption').textContent = `${selected.name} · ${years} ${years === 1 ? 'ano' : 'anos'} · aporte ${state.frequency === 'monthly' ? 'mensal' : 'anual'}`;
 
