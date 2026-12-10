@@ -1,0 +1,45 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { annualToMonthly, irRate, simulate, summarize, yearlyBreakdown } from '../src/finance.js';
+
+const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} !~ ${b}`);
+
+test('annualToMonthly compounds back to the annual rate', () => {
+  close((1 + annualToMonthly(0.12)) ** 12, 1.12);
+});
+
+test('irRate follows the regressive table', () => {
+  assert.equal(irRate(180), 0.225);
+  assert.equal(irRate(181), 0.2);
+  assert.equal(irRate(361), 0.175);
+  assert.equal(irRate(721), 0.15);
+});
+
+test('lump sum grows at the annual rate without tax', () => {
+  const pts = simulate({ initial: 1000, monthly: 0, annualRate: 0.12, months: 12, tax: 'none' });
+  close(pts.at(-1).gross, 1120);
+  close(pts.at(-1).net, 1120);
+});
+
+test('zero rate keeps balance equal to invested amount', () => {
+  const s = summarize(simulate({ initial: 500, monthly: 100, annualRate: 0, months: 10, tax: 'none' }));
+  close(s.gross, 1500);
+  close(s.invested, 1500);
+  close(s.returnPct, 0);
+});
+
+test('regressive tax applies 15% after two years', () => {
+  const s = summarize(simulate({ initial: 1000, monthly: 0, annualRate: 0.1, months: 36 }));
+  close(s.tax, (s.gross - 1000) * 0.15);
+});
+
+test('real value is lower than nominal when inflation is positive', () => {
+  const s = summarize(simulate({ initial: 1000, monthly: 0, annualRate: 0.1, months: 24, inflation: 0.05, tax: 'none' }));
+  assert.ok(s.real < s.net);
+});
+
+test('yearlyBreakdown returns one row per year', () => {
+  const rows = yearlyBreakdown(simulate({ initial: 0, monthly: 100, annualRate: 0.1, months: 36 }));
+  assert.equal(rows.length, 3);
+  assert.equal(rows[2].invested, 3600);
+});
